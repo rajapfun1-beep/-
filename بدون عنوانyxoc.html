@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>رجوبي — ورشة الفنيين</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --grad1:#8b5cf6; --grad2:#38bdf8;
+      --bg-1: #071224;
+      --text-light:#edf2ff;
+      --muted-light:rgba(237,242,255,0.75);
+      --glass-border: rgba(255,255,255,0.08);
+      font-family:'Tajawal',sans-serif;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(120deg,var(--bg-1),#021027);color:var(--text-light);-webkit-font-smoothing:antialiased}
+    *{box-sizing:border-box}
+    a{color:inherit;text-decoration:none}
+    /* header */
+    header{
+      display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+      background: linear-gradient(90deg,var(--grad1),var(--grad2));
+      border-bottom-left-radius:14px;border-bottom-right-radius:14px;box-shadow:0 8px 30px rgba(2,6,23,0.18);
+      position:sticky;top:0;z-index:220;
+    }
+    .menu-btn{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,0.06);backdrop-filter: blur(6px);font-weight:900}
+    .logo{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:transparent;border:2px dashed rgba(255,255,255,0.12);font-weight:900;color:#fff;font-size:20px}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .top-logout{background:linear-gradient(90deg,#ef4444,#f97316);border:none;color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800;display:none}
+    /* sidebar (on left) */
+    .sidebar{
+      position:fixed;left:0;top:0;bottom:0;width:260px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-right:1px solid var(--glass-border);backdrop-filter: blur(10px) saturate(120%);transform:translateX(-110%);
+      transition:transform .28s ease;z-index:210;padding:18px;display:flex;flex-direction:column;justify-content:space-between;
+      gap:12px;
+    }
+    .sidebar.open{transform:translateX(0);}
+    .sidebar h4{margin:0 0 8px 0;font-weight:800}
+    .sidebar .nav-link{display:block;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);cursor:pointer;font-weight:700;text-align:center}
+    .sidebar .social{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    .sidebar .social a{padding:8px;border-radius:8px;background:rgba(255,255,255,0.03);display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px}
+    main{max-width:1100px;margin:24px auto;padding:16px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .grid-sections{display:grid;gap:18px;grid-template-columns: repeat(2, minmax(0, 1fr));}
+    @media(max-width:860px){ .grid-sections{grid-template-columns: 1fr} .sidebar{width:220px} }
+    .section-card{border-radius:14px;padding:14px;min-height:140px;display:flex;flex-direction:column;gap:10px;position:relative;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid var(--glass-border);backdrop-filter: blur(8px) saturate(120%);box-shadow:0 18px 50px rgba(2,6,23,0.55);transition:transform .14s;cursor:pointer;align-items:center;justify-content:center;text-align:center;}
+    .section-card:hover{transform:translateY(-6px)}
+    .section-card .sec-icon{width:72px;height:72px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--grad1),var(--grad2));font-size:30px}
+    .section-card .sec-icon img{width:100%;height:100%;object-fit:cover}
+    .section-card h3{margin:0;font-size:18px;font-weight:800}
+    .section-card p{margin:0;color:var(--muted-light);font-size:13px}
+    .admin-tools{display:flex;gap:8px;margin-top:8px}
+    .admin-tools .chip{background:rgba(255,255,255,0.06);padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    /* files view */
+    .preview-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,6,23,0.35), rgba(2,6,23,0.6));z-index:950;padding:20px;backdrop-filter: blur(6px);}
+    .preview-overlay.open{display:flex}
+    .preview-window{width:92%;max-width:980px;border-radius:18px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.06);backdrop-filter: blur(18px) saturate(140%);box-shadow:0 30px 80px rgba(2,6,23,0.7);color:var(--text-light);position:relative;max-height:88vh;overflow:auto;}
+    .close-file{position:absolute;left:14px;top:14px;background:linear-gradient(90deg,var(--grad2),var(--grad1));border:none;color:#071022;padding:10px 12px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:0 8px 30px rgba(2,6,23,0.45)}
+    .file-title{font-weight:800;font-size:18px;text-align:center;margin-top:6px}
+    .grid-files{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start;margin-top:12px}
+    .file-tile{width:140px;height:140px;border-radius:12px;padding:8px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
+    .file-tile img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+    .file-tile h4{margin:0;font-size:13px;text-align:center}
+    .btn{padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--grad2),var(--grad1));color:#071022;font-weight:800;cursor:pointer}
+    .btn.small{padding:6px 8px;font-size:13px;border-radius:8px}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:rgba(0,0,0,0.75);color:#fff;padding:10px 14px;border-radius:10px;z-index:9999;display:none}
+    .toast.show{display:block;animation:toastIn .32s ease}
+    @keyframes toastIn { from{transform:translateX(-50%) translateY(12px); opacity:0} to{transform:translateX(-50%) translateY(0); opacity:1} }
+    .privacy-content{padding:12px;line-height:1.7;color:var(--muted-light)}
+    /* login modal */
+    .login-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:1200;padding:20px}
+    .login-modal.open{display:flex}
+    .login-box{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border-radius:12px;padding:18px;width:360px;max-width:92%;border:1px solid rgba(255,255,255,0.06);backdrop-filter: blur(8px)}
+    .login-box h3{margin:0 0 8px 0}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+    input[type="email"],input[type="password"]{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:var(--text-light)}
+    .muted{color:var(--muted-light);font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="logoBtn" class="logo" title="اضغط 5 مرات للدخول كمسؤول">
+        <img id="logoImg" src="https://placehold.co/60x60?text=⚙️" alt="logo">
+      </div>
+      <div style="font-weight:800;font-size:16px">رجــوبــي</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+      <button id="adminLogoutTop" class="top-logout" title="خروج المسؤول">🔒 خروج المسؤول</button>
+      <div id="menuBtn" class="menu-btn" title="القائمة">☰</div>
+    </div>
+  </header>
+
+  <aside id="sidebar" class="sidebar" aria-hidden="true">
+    <div>
+      <h4>القائمة</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div id="privacyLink" class="nav-link">📜 سياسة الخصوصية</div>
+        <div id="editLogoLink" class="nav-link" style="display:none">✏️ تغيير الشعار (للمسؤول)</div>
+        <div id="addSectionBtn" class="nav-link" style="display:none">➕ إضافة قسم</div>
+        <div id="changeAdminPass" class="nav-link" style="display:none">🔑 تغيير كلمة مرور المسؤول</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="text-align:center;font-weight:700;margin-bottom:8px">تابعنا</div>
+      <div class="social" style="padding-bottom:6px">
+        <a id="social_fb" href="https://facebook.com" target="_blank" title="Facebook">📘</a>
+        <a id="social_ig" href="https://instagram.com" target="_blank" title="Instagram">📸</a>
+        <a id="social_x" href="https://x.com" target="_blank" title="X/Twitter">🐦</a>
+        <a id="social_yt" href="https://youtube.com" target="_blank" title="YouTube">▶️</a>
+        <a id="social_tt" href="https://tiktok.com" target="_blank" title="TikTok">🎵</a>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div style="font-weight:800">الأقسام — اضغط على أي مربع لعرض ملفاته</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="toggleShowHidden" class="btn small" style="display:none">عرض الأقسام المخفية</button>
+      </div>
+    </div>
+
+    <section id="homeView">
+      <div id="sectionsGrid" class="grid-sections" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- preview / modal -->
+  <div id="previewOverlay" class="preview-overlay" aria-hidden="true">
+    <div class="preview-window" role="dialog" aria-modal="true">
+      <button id="closePreviewBtn" class="close-file" title="إغلاق">✕</button>
+      <div id="previewBody" style="padding-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- login modal (hidden until 5 clicks) -->
+  <div id="loginModal" class="login-modal" aria-hidden="true">
+    <div class="login-box">
+      <h3>دخول المسؤول</h3>
+      <div class="field">
+        <label class="muted">البريد</label>
+        <input id="adminEmail" type="email" value="dmboz.mr@gmail.com" />
+      </div>
+      <div class="field">
+        <label class="muted">كلمة المرور</label>
+        <input id="adminPassword" type="password" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="loginCancel" class="btn small">إلغاء</button>
+        <button id="loginSubmit" class="btn small">دخول</button>
+      </div>
+      <div id="loginMsg" class="muted" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ------------ Configuration & State (LocalStorage-backed) ------------
+    const CLICK_FOR_ADMIN = 5;
+    let clickCount = 0, clickTimer;
+    let isAdmin = false;
+    let latestSectionsData = []; // array of section objects
+    const ADMIN_EMAIL = 'dmboz.mr@gmail.com';
+    const DEFAULT_ADMIN_PASS = 'admin123'; // يمكنك تغييره في الواجهة بضغط "تغيير كلمة مرور المسؤول"
+    const STORAGE_KEYS = {
+      sections: 'sf_sections_v1',
+      files: 'sf_files_v1',
+      logo: 'sf_logo',
+      admin_pass: 'sf_admin_pass',
+      admin_flag: 'sf_admin'
+    };
+    const $ = id => document.getElementById(id);
+
+    // ------------ UI helpers ------------
+    function toast(msg, t=1600){
+      const el = $('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(el._to); el._to = setTimeout(()=> el.classList.remove('show'), t);
+    }
+    function uid(prefix='id'){ return prefix+'_'+Date.now()+'_'+Math.floor(Math.random()*9999); }
+    function getLogo(){ return localStorage.getItem(STORAGE_KEYS.logo) || 'https://placehold.co/60x60?text=⚙️'; }
+    function setLogo(url){ localStorage.setItem(STORAGE_KEYS.logo, url); $('logoImg').src = url; }
+
+    // ------------ Local storage data helpers ------------
+    function readSectionsFromStorage(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEYS.sections);
+        if(!raw) return [];
+        return JSON.parse(raw);
+      }catch(e){ console.error('readSections err', e); return []; }
+    }
+    function writeSectionsToStorage(secs){
+      localStorage.setItem(STORAGE_KEYS.sections, JSON.stringify(secs||[]));
+      // trigger update across tabs
+      window.dispatchEvent(new Event('sf_data_changed'));
+    }
+    function readFilesFromStorage(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEYS.files);
+        if(!raw) return [];
+        return JSON.parse(raw);
+      }catch(e){ console.error('readFiles err', e); return []; }
+    }
+    function writeFilesToStorage(files){
+      localStorage.setItem(STORAGE_KEYS.files, JSON.stringify(files||[]));
+      window.dispatchEvent(new Event('sf_data_changed'));
+    }
+
+    // ------------ Seed defaults if empty ------------
+    async function seedDefaultsIfEmpty(){
+      const secs = readSectionsFromStorage();
+      const files = readFilesFromStorage();
+      if(!secs || secs.length===0){
+        const demo = { id:'demo', title:'قسم التجريبي', desc:'مثال لأقسام وملفات', icon:'https://placehold.co/72x72?text=📁', active:true };
+        writeSectionsToStorage([demo]);
+      }
+      if(!files || files.length===0){
+        const defFiles = [
+          { id:'f_img', title:'صورة مثال', url:'https://picsum.photos/seed/p/800/600', icon:'https://placehold.co/64x64?text=📷', active:true, sectionId:'demo' },
+          { id:'f_pdf', title:'ملف PDF', url:'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', icon:'https://placehold.co/64x64?text=📄', active:true, sectionId:'demo' }
+        ];
+        writeFilesToStorage(defFiles);
+      }
+    }
+
+    // ------------ Data operations (local) ------------
+    function getSectionsList(){
+      return readSectionsFromStorage();
+    }
+    function getFilesForSection(sectionId){
+      return readFilesFromStorage().filter(f => f.sectionId === sectionId);
+    }
+    function saveSectionLocal(section){
+      const secs = getSectionsList();
+      const idx = secs.findIndex(s=>s.id===section.id);
+      if(idx>=0) secs[idx] = section;
+      else secs.push(section);
+      writeSectionsToStorage(secs);
+    }
+    function addSectionLocal(section){
+      const secs = getSectionsList();
+      secs.push(section);
+      writeSectionsToStorage(secs);
+    }
+    function removeSectionLocal(sectionId){
+      let secs = getSectionsList().filter(s=>s.id!==sectionId);
+      writeSectionsToStorage(secs);
+      // also remove files
+      const files = readFilesFromStorage().filter(f=>f.sectionId!==sectionId);
+      writeFilesToStorage(files);
+    }
+    function addFileLocal(file){
+      const files = readFilesFromStorage();
+      files.push(file);
+      writeFilesToStorage(files);
+    }
+    function updateFileLocal(file){
+      const files = readFilesFromStorage();
+      const idx = files.findIndex(ff=>ff.id===file.id);
+      if(idx>=0) files[idx] = file;
+      writeFilesToStorage(files);
+    }
+    function deleteFileLocal(fileId){
+      const files = readFilesFromStorage().filter(f=>f.id!==fileId);
+      writeFilesToStorage(files);
+    }
+
+    // ------------ render sections ------------
+    function renderSectionsFromData(secs){
+      latestSectionsData = (secs || []).slice();
+      const grid = $('sectionsGrid'); grid.innerHTML='';
+      secs.forEach(sec=>{
+        if(sec.active === false && !isAdmin) return;
+        const card = document.createElement('div'); card.className='section-card';
+        const icoWrap = document.createElement('div'); icoWrap.className='sec-icon';
+        const img = document.createElement('img'); img.src = sec.icon || 'https://placehold.co/72x72?text=📁'; img.alt = sec.title;
+        icoWrap.appendChild(img);
+        const title = document.createElement('h3'); title.textContent = sec.title;
+        const desc = document.createElement('p'); desc.textContent = sec.desc || '';
+        card.appendChild(icoWrap); card.appendChild(title); card.appendChild(desc);
+
+        if(isAdmin){
+          const tools = document.createElement('div'); tools.className='admin-tools';
+          const edit = document.createElement('div'); edit.className='chip'; edit.textContent='✏️'; edit.title='تعديل القسم';
+          edit.onclick = (e)=>{ e.stopPropagation(); editSectionDialog(sec.id); };
+          const del = document.createElement('div'); del.className='chip'; del.textContent='🗑️'; del.title='حذف القسم';
+          del.onclick = (e)=>{ e.stopPropagation(); if(confirm('حذف القسم وكل ملفاته؟')){ removeSectionLocal(sec.id); toast('تم حذف القسم'); refreshAll(); } };
+          const toggle = document.createElement('div'); toggle.className='chip'; toggle.textContent = sec.active? 'مرئي':'مخفي';
+          toggle.onclick = (e)=>{ e.stopPropagation(); toggleSectionActive(sec.id); };
+          tools.appendChild(edit); tools.appendChild(del); tools.appendChild(toggle); card.appendChild(tools);
+        }
+
+        card.addEventListener('click', ()=> openSectionModal(sec.id));
+        grid.appendChild(card);
+      });
+    }
+
+    // ------------ open section modal & list files (local) ------------
+    function openSectionModal(sectionId){
+      const sec = latestSectionsData.find(s=>s.id===sectionId) || { title: sectionId };
+      const overlay = $('previewOverlay'); const body = $('previewBody'); body.innerHTML='';
+      const title = document.createElement('div'); title.className='file-title'; title.textContent = sec.title;
+      body.appendChild(title);
+
+      if(isAdmin){
+        const addBtn = document.createElement('button'); addBtn.className='btn small'; addBtn.textContent='➕ إضافة ملف (رابط + أيقونة)';
+        addBtn.onclick = (e)=>{ e.stopPropagation(); addFileDialog(sectionId); };
+        body.appendChild(addBtn);
+        const sep = document.createElement('div'); sep.style.height='8px'; body.appendChild(sep);
+      }
+
+      const grid = document.createElement('div'); grid.className='grid-files';
+      body.appendChild(grid);
+
+      const files = getFilesForSection(sectionId);
+      if(!files || files.length===0){
+        const no = document.createElement('div'); no.style.opacity=0.85; no.style.padding='18px'; no.textContent='لا توجد ملفات في هذا القسم'; grid.appendChild(no);
+      } else {
+        files.slice().reverse().forEach(f=>{
+          if(f.active === false && !isAdmin) return;
+          const tile = document.createElement('div'); tile.className='file-tile';
+          const img = document.createElement('img'); img.src = f.icon || 'https://placehold.co/64x64?text=📎'; img.alt = f.title;
+          const nm = document.createElement('h4'); nm.textContent = f.title || 'بدون عنوان';
+          const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='6px';
+          const openBtn = document.createElement('button'); openBtn.className='btn small'; openBtn.textContent='عرض'; openBtn.onclick = (e)=>{ e.stopPropagation(); showFilePreview(f); };
+          actions.appendChild(openBtn);
+          if(isAdmin){
+            const edit = document.createElement('button'); edit.className='btn small'; edit.textContent='✏️'; edit.onclick = (e)=>{ e.stopPropagation(); editFileDialog(sectionId, f); };
+            const del = document.createElement('button'); del.className='btn small'; del.textContent='🗑️'; del.onclick = (e)=>{ e.stopPropagation(); if(confirm('حذف الملف؟')){ deleteFileLocal(f.id); toast('تم حذف الملف'); openSectionModal(sectionId); } };
+            actions.appendChild(edit); actions.appendChild(del);
+          }
+          tile.appendChild(img); tile.appendChild(nm); tile.appendChild(actions);
+          grid.appendChild(tile);
+        });
+      }
+
+      overlay.classList.add('open'); overlay.style.display='flex'; overlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+    }
+
+    // ------------ file preview ------------
+    function showFilePreview(f){
+      const overlay = $('previewOverlay'); const body = $('previewBody'); body.innerHTML='';
+      const title = document.createElement('div'); title.className='file-title'; title.textContent = f.title || '';
+      body.appendChild(title);
+
+      const src = f.url || '';
+      if(src && /\.(png|jpe?g|gif|webp|bmp)([#?].*)?$/i.test(src)){
+        const img = document.createElement('img'); img.src = src; img.style.maxWidth='100%'; img.style.borderRadius='12px'; body.appendChild(img);
+      } else if(src && /\.pdf([#?].*)?$/i.test(src)){
+        const embed = document.createElement('embed'); embed.src = src; embed.type='application/pdf'; embed.style.width='100%'; embed.style.height='72vh'; embed.style.borderRadius='12px';
+        body.appendChild(embed);
+      } else {
+        const note = document.createElement('div'); note.style.padding='18px'; note.style.color='var(--muted-light)'; note.textContent = 'لا يمكن عرض هذا النوع داخل المتصفح. استخدم زر فتح في تبويب جديد.';
+        body.appendChild(note);
+      }
+
+      const actions = document.createElement('div'); actions.style.display='flex'; actions.style.justifyContent='center'; actions.style.gap='8px'; actions.style.marginTop='10px';
+      const openNew = document.createElement('a'); openNew.className='btn small'; openNew.textContent='افتح في تاب جديد'; openNew.href = src || '#'; openNew.target='_blank';
+      actions.appendChild(openNew);
+      body.appendChild(actions);
+
+      overlay.classList.add('open'); overlay.style.display='flex'; overlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+    }
+
+    // ------------ add / edit / delete sections & files (local) ------------
+    async function addSectionDialog(){
+      if(!isAdmin) return alert('خاص بالمسؤول فقط');
+      const id = prompt('معرف القسم (بدون فراغ):','sec_'+Date.now());
+      if(!id) return;
+      const title = prompt('عنوان القسم:','قسم جديد');
+      if(!title) return;
+      const desc = prompt('وصف القسم (اختياري):','') || '';
+      const icon = prompt('رابط أيقونة القسم (صورة 72×72):','https://placehold.co/72x72?text=📁') || '';
+      // don't check collisions strictly; if exists, warn and abort
+      const secs = getSectionsList();
+      if(secs.find(s=>s.id===id)){ return alert('المعرف موجود بالفعل'); }
+      addSectionLocal({ id, title, desc, icon, active:true });
+      toast('تم إضافة القسم');
+      refreshAll();
+    }
+
+    async function editSectionDialog(sectionId){
+      if(!isAdmin) return;
+      const sec = getSectionsList().find(s=>s.id===sectionId);
+      if(!sec) return;
+      const title = prompt('عنوان القسم:', sec.title) || sec.title;
+      const desc = prompt('وصف القسم:', sec.desc) || sec.desc;
+      const icon = prompt('رابط أيقونة القسم:', sec.icon) || sec.icon;
+      const updated = Object.assign({}, sec, { title, desc, icon });
+      saveSectionLocal(updated);
+      toast('تم حفظ التعديل');
+      refreshAll();
+    }
+
+    async function toggleSectionActive(sectionId){
+      if(!isAdmin) return;
+      const secs = getSectionsList();
+      const sec = secs.find(s=>s.id===sectionId);
+      if(!sec) return;
+      sec.active = !sec.active;
+      saveSectionLocal(sec);
+      toast(sec.active ? 'القسم مرئي' : 'القسم مخفي');
+      refreshAll();
+    }
+
+    async function addFileDialog(sectionId){
+      if(!isAdmin) return alert('خاص بالمسؤول');
+      // Guidance: use postimages.org to upload images, then paste direct link here
+      const title = prompt('عنوان الملف:');
+      if(!title) return;
+      const url = prompt('رابط الملف (الصورة أو PDF أو رابط مباشر):\n(يمكنك رفع الصورة على https://postimages.org ثم نسخ الرابط المباشر هنا)');
+      if(!url) return;
+      const icon = prompt('رابط أيقونة الملف (صورة 64×64):','https://placehold.co/64x64?text=📎') || '';
+      const id = uid('f');
+      addFileLocal({ id, title, url, icon, active:true, sectionId });
+      toast('تم إضافة الملف');
+      openSectionModal(sectionId);
+    }
+
+    async function editFileDialog(sectionId, fileObj){
+      if(!isAdmin) return;
+      const f = Object.assign({}, fileObj);
+      f.title = prompt('عنوان الملف:', f.title) || f.title;
+      f.url = prompt('رابط الملف:', f.url) || f.url;
+      f.icon = prompt('رابط أيقونة الملف:', f.icon) || f.icon;
+      updateFileLocal(f);
+      toast('تم حفظ الملف');
+      openSectionModal(sectionId);
+    }
+
+    // ------------ admin activation via 5 clicks ------------
+    $('logoBtn').addEventListener('click', ()=>{
+      clickCount++; clearTimeout(clickTimer);
+      clickTimer = setTimeout(()=>{ clickCount=0; }, 2500);
+      if(clickCount >= CLICK_FOR_ADMIN){
+        clickCount = 0; openLoginModal();
+      }
+    });
+
+    // ------------ simple local admin "auth" (no server) ------------
+    function getStoredAdminPass(){ return localStorage.getItem(STORAGE_KEYS.admin_pass) || DEFAULT_ADMIN_PASS; }
+    function setStoredAdminPass(p){ localStorage.setItem(STORAGE_KEYS.admin_pass, p); }
+
+    function openLoginModal(){
+      $('loginModal').classList.add('open'); $('loginModal').style.display='flex'; $('loginModal').setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+      $('loginMsg').textContent = '';
+    }
+    function closeLoginModal(){
+      $('loginModal').classList.remove('open'); $('loginModal').style.display='none'; $('loginModal').setAttribute('aria-hidden','true');
+      document.body.style.overflow='';
+      $('adminPassword').value = '';
+    }
+
+    $('loginCancel').addEventListener('click', closeLoginModal);
+
+    $('loginSubmit').addEventListener('click', async ()=>{
+      const email = $('adminEmail').value.trim();
+      const pass = $('adminPassword').value;
+      if(!email || !pass){ $('loginMsg').textContent = 'ادخل البريد وكلمة المرور'; return; }
+      $('loginMsg').textContent = 'جاري التحقق...';
+      // simple local check: email must match ADMIN_EMAIL and pass must match stored admin password
+      try{
+        if(email !== ADMIN_EMAIL){ $('loginMsg').textContent = 'غير مصرح'; return; }
+        if(pass !== getStoredAdminPass()){ $('loginMsg').textContent = 'خطأ في كلمة المرور'; return; }
+        // success
+        setAdminState(true);
+        $('loginMsg').textContent = 'تم تسجيل الدخول';
+        closeLoginModal();
+      }catch(e){
+        console.error(e);
+        $('loginMsg').textContent = 'خطأ أثناء التحقق';
+      }
+    });
+
+    function setAdminState(state){
+      isAdmin = !!state;
+      if(isAdmin){
+        localStorage.setItem(STORAGE_KEYS.admin_flag,'1');
+        $('adminLogoutTop').style.display = 'inline-block';
+        $('addSectionBtn').style.display = 'block';
+        $('editLogoLink').style.display = 'block';
+        $('changeAdminPass').style.display = 'block';
+        renderSectionsFromData(getSectionsList());
+        toast('تم تفعيل وضع المسؤول');
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.admin_flag);
+        $('adminLogoutTop').style.display = 'none';
+        $('addSectionBtn').style.display = 'none';
+        $('editLogoLink').style.display = 'none';
+        $('changeAdminPass').style.display = 'none';
+        renderSectionsFromData(getSectionsList());
+      }
+    }
+
+    // logout
+    $('adminLogoutTop').addEventListener('click', async ()=>{
+      if(!confirm('تأكيد: تسجيل خروج المسؤول؟')) return;
+      setAdminState(false);
+      toast('تم تسجيل الخروج');
+    });
+
+    // change admin password (local)
+    $('changeAdminPass').addEventListener('click', ()=>{
+      if(!isAdmin) return alert('خاص بالمسؤول');
+      const current = prompt('أدخل كلمة المرور الحالية:');
+      if(current !== getStoredAdminPass()){ toast('كلمة المرور الحالية غير صحيحة'); return; }
+      const np = prompt('أدخل كلمة مرور جديدة:');
+      if(!np) return toast('ألغيت العملية');
+      setStoredAdminPass(np);
+      toast('تم تغيير كلمة المرور');
+    });
+
+    // ------------ sidebar toggle & links ------------
+    $('menuBtn').addEventListener('click', ()=>{
+      const sb = $('sidebar'); sb.classList.toggle('open'); sb.setAttribute('aria-hidden', sb.classList.contains('open') ? 'false' : 'true');
+    });
+    $('privacyLink').addEventListener('click', openPrivacyModal);
+    $('addSectionBtn').addEventListener('click', addSectionDialog);
+    $('editLogoLink').addEventListener('click', ()=>{
+      if(!isAdmin) return alert('خاص بالمسؤول');
+      const url = prompt('رابط الشعار (صورة مربعة أفضل):', getLogo());
+      if(url){ setLogo(url); toast('تم تغيير الشعار'); }
+    });
+
+    // close preview
+    $('closePreviewBtn').addEventListener('click', ()=>{
+      const ov = $('previewOverlay'); ov.classList.remove('open'); ov.style.display='none'; ov.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+    });
+    $('previewOverlay').addEventListener('click', (e)=>{ if(e.target === $('previewOverlay')){ $('previewOverlay').classList.remove('open'); $('previewOverlay').style.display='none'; $('previewOverlay').setAttribute('aria-hidden','true'); document.body.style.overflow=''; } });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ const ov=$('previewOverlay'); if(ov.classList.contains('open')){ ov.classList.remove('open'); ov.style.display='none'; ov.setAttribute('aria-hidden','true'); document.body.style.overflow=''; } } });
+
+    // ------------ privacy modal (updated) ------------
+    function openPrivacyModal(){
+      const overlay = $('previewOverlay'); const body = $('previewBody'); body.innerHTML='';
+      const title = document.createElement('div'); title.className='file-title'; title.textContent='سياسة الخصوصية';
+      body.appendChild(title);
+      const content = document.createElement('div'); content.className='privacy-content';
+      content.innerHTML = `
+      <p>هذا التطبيق يخزن البيانات محليًا في متصفحك باستخدام <strong>localStorage</strong>. الصور/الملفات التي تضيفها يجب أن تكون روابط مباشرة (مثلاً روابط صور من <a href="https://postimages.org/" target="_blank">postimages.org</a> أو أي مستضيف آخر).</p>
+      <ul>
+        <li>البيانات (الأقسام والملفات) مخزنة في جهاز المستخدم فقط.</li>
+        <li>لرفع صورة/أيقونة: استخدم https://postimages.org — ارفع الصورة ثم انسخ الرابط المباشر والصقه في حقل الرابط عند إضافة الملف.</li>
+        <li>لحذف كل البيانات احذف عناصر التطبيق من إعدادات المتصفح أو استخدم Developer Tools → Application → Local Storage.</li>
+      </ul>
+      `;
+      body.appendChild(content);
+      overlay.classList.add('open'); overlay.style.display='flex'; overlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+    }
+
+    // ------------ refresh and storage sync ------------
+    function refreshAll(){
+      renderSectionsFromData(getSectionsList());
+    }
+    // Listen to custom event and storage events (sync between tabs)
+    window.addEventListener('sf_data_changed', ()=> refreshAll());
+    window.addEventListener('storage', (e)=> { if(e.key === STORAGE_KEYS.sections || e.key === STORAGE_KEYS.files) refreshAll(); });
+
+    // ------------ initialization ------------
+    (function init(){
+      $('logoImg').src = getLogo();
+      // ensure admin pass exists
+      if(!localStorage.getItem(STORAGE_KEYS.admin_pass)) setStoredAdminPass(DEFAULT_ADMIN_PASS);
+      // seed defaults if empty
+      seedDefaultsIfEmpty();
+      // load initial UI
+      const adminFlag = localStorage.getItem(STORAGE_KEYS.admin_flag);
+      setAdminState(!!adminFlag);
+      refreshAll();
+      console.log('init done, admin_flag=', !!adminFlag);
+    })();
+  </script>
+
+  <!-- شاشة البداية -->
+  <div id="splash">
+    <div class="light"></div>
+    <div class="logo">
+      <img src="https://i.postimg.cc/yN681GnC/Artboard-8-043907.png" alt="شعار رجوبي" />
+    </div>
+    <h1>رجوبي</h1>
+    <div class="glow-line"></div>
+  </div>
+
+  <style>
+    /* شاشة البداية */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top left, #7c3aed, #2563eb 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      z-index: 9999;
+      overflow: hidden;
+      transition: opacity 0.8s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; filter: blur(8px); }
+    #splash .light { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 70%); animation: moveLight 4s ease-in-out infinite alternate; filter: blur(100px); }
+    @keyframes moveLight { 0% { top: 10%; left: 20%; } 100% { top: 60%; left: 70%; } }
+    #splash .logo { width: 140px; height: 140px; border-radius: 24px; background: linear-gradient(135deg, #ffffff, #e0e7ff); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 50px rgba(255,255,255,0.3); animation: popIn 1.2s cubic-bezier(.42,0,.2,1.4); }
+    #splash .logo img { width: 100%; height: 100%; object-fit: cover; }
+    @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+    #splash h1 { font-size: 40px; font-weight: 800; margin-top: 22px; letter-spacing: 2px; opacity: 0; background: linear-gradient(90deg, #fff, #e0e7ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeDown 1s ease forwards 1s; }
+    @keyframes fadeDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    #splash .glow-line { width: 0; height: 4px; background: linear-gradient(90deg, #fff, #e0e7ff); margin-top: 16px; border-radius: 2px; animation: expandLine 1.2s ease forwards 1.6s; }
+    @keyframes expandLine { from { width: 0; } to { width: 160px; } }
+  </style>
+
+  <script>
+    window.addEventListener("load", () => {
+      setTimeout(() => { document.getElementById("splash").classList.add("hide"); }, 1200);
+    });
+  </script>
+  
+</body>
+</html>
